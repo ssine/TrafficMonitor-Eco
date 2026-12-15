@@ -11,7 +11,7 @@ CAdapterCommon::~CAdapterCommon()
 {
 }
 
-void CAdapterCommon::GetAdapterInfo(vector<NetWorkConection>& adapters)
+void CAdapterCommon::GetAdapterInfo(vector<NetWorkConection>& adapters, bool placeholder)
 {
 	adapters.clear();
 	PIP_ADAPTER_INFO pIpAdapterInfo = (PIP_ADAPTER_INFO)new BYTE[sizeof(IP_ADAPTER_INFO)];		//PIP_ADAPTER_INFO结构体指针存储本机网卡信息
@@ -48,7 +48,7 @@ void CAdapterCommon::GetAdapterInfo(vector<NetWorkConection>& adapters)
 	{
 		delete[] (BYTE*)pIpAdapterInfoHead;
 	}
-	if (adapters.empty())
+	if (placeholder && adapters.empty())
 	{
 		NetWorkConection connection{};
 		connection.description = CCommon::UnicodeToStr(CCommon::LoadText(L"<", IDS_NO_CONNECTION, L">"));

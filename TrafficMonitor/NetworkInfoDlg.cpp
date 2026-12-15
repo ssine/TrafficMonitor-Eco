@@ -11,8 +11,8 @@
 
 IMPLEMENT_DYNAMIC(CNetworkInfoDlg, CBaseDialog)
 
-CNetworkInfoDlg::CNetworkInfoDlg(vector<NetWorkConection>& adapters, MIB_IFROW* pIfRow, int connection_selected, CWnd* pParent /*=NULL*/)
-    : CBaseDialog(IDD_NETWORK_INFO_DIALOG, pParent), m_connections(adapters), m_pIfRow(pIfRow), m_connection_selected(connection_selected)
+CNetworkInfoDlg::CNetworkInfoDlg(const vector<NetWorkConection>& adapters, const vector<MIB_IFROW>& rows, int connection_selected, CWnd* pParent /*=NULL*/)
+    : CBaseDialog(IDD_NETWORK_INFO_DIALOG, pParent), m_connections(adapters), m_rows(rows), m_connection_selected(connection_selected)
 {
     m_current_connection = connection_selected;
 }
@@ -142,8 +142,8 @@ MIB_IFROW& CNetworkInfoDlg::GetConnectIfTable(int connection_index)
     if (connection_index >= 0 && connection_index < static_cast<int>(m_connections.size()))
     {
         int index = m_connections[connection_index].index;
-        if (m_pIfRow != nullptr)
-            return m_pIfRow[index];
+        if (index >= 0 && static_cast<size_t>(index) < m_rows.size())
+            return m_rows[index];
     }
     return nouse;
 }
@@ -237,8 +237,6 @@ BOOL CNetworkInfoDlg::OnInitDialog()
     // TODO:  在此添加额外的初始化
     SetIcon(theApp.GetMenuIcon(IDI_INFO), FALSE);		// 设置小图标
 
-    //重新获取IP地址
-    CAdapterCommon::RefreshIpAddress(m_connections);
 
     //初始化列表控件
     CRect rect;

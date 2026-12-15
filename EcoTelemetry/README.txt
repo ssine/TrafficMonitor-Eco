@@ -1,5 +1,6 @@
-TrafficMonitor Eco v0.4.2 (Windows 11 x64)
+TrafficMonitor Eco v0.4.3 (Windows 11 x64)
 
+v0.4.3 将托盘通信移到后台，合并重复提示，唤醒后由采集线程重新获取网卡信息。
 基于 TrafficMonitor 的便携程序。先正常退出其他 TrafficMonitor，再解压到可写目录运行 TrafficMonitor.exe。
 配置和流量历史保存在程序目录，升级前请备份；旧 PowerMonPlugin 不需一起复制。
 
@@ -30,6 +31,6 @@ TelemetryProbe.exe：一次性电池/显存 JSON 诊断，不常驻。
 HardwareProbe.exe（Full 包）：一次性检查 CPU/GPU 温度和桌面功率；需要管理员权限，不常驻。
 任务栏嵌入沿用上游 Win11 适配；本版未修改 Explorer、任务栏系统设置或电源计划。
 
-源码和完整程序包：https://github.com/ssine/TrafficMonitor-Eco/releases/tag/eco-v0.4.2
+源码和完整程序包：https://github.com/ssine/TrafficMonitor-Eco/releases/tag/eco-v0.4.3
 许可：TrafficMonitor 与衍生改动采用 LICENSE / LICENSE_CN（Anti-996）；第三方许可和来源见 third-party/。
 MSVC/MFC release 运行库来自 Visual Studio Build Tools 的再发行目录。

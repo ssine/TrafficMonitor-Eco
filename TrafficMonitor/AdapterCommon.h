@@ -21,7 +21,7 @@ public:
 	~CAdapterCommon();
 
 	//获取网络连接列表，填充网络描述、IP地址、子网掩码、默认网关信息
-	static void GetAdapterInfo(vector<NetWorkConection>& adapters);
+	static void GetAdapterInfo(vector<NetWorkConection>& adapters, bool placeholder = true);
 
 	//刷新网络连接列表中的IP地址、子网掩码、默认网关信息
 	static void RefreshIpAddress(vector<NetWorkConection>& adapters);

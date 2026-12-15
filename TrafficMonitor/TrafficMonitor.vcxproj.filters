@@ -277,6 +277,12 @@
     <ClInclude Include="TrafficMonitor.h">
       <Filter>源文件和头文件\TrafficMonitor</Filter>
     </ClInclude>
+    <ClInclude Include="InterfaceTable.h">
+      <Filter>源文件和头文件\TrafficMonitorDlg</Filter>
+    </ClInclude>
+    <ClInclude Include="TrayNotifications.h">
+      <Filter>源文件和头文件\TrafficMonitorDlg</Filter>
+    </ClInclude>
     <ClInclude Include="TrafficMonitorDlg.h">
       <Filter>源文件和头文件\TrafficMonitorDlg</Filter>
     </ClInclude>

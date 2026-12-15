@@ -12,7 +12,7 @@ class CNetworkInfoDlg : public CBaseDialog
     DECLARE_DYNAMIC(CNetworkInfoDlg)
 
 public:
-    CNetworkInfoDlg(vector<NetWorkConection>& adapters, MIB_IFROW* pIfRow, int connection_selected, CWnd* pParent = NULL);   // 标准构造函数
+    CNetworkInfoDlg(const vector<NetWorkConection>& adapters, const vector<MIB_IFROW>& rows, int connection_selected, CWnd* pParent = NULL);   // 标准构造函数
     virtual ~CNetworkInfoDlg();
 
     // 对话框数据
@@ -24,8 +24,8 @@ public:
 
 protected:
 
-    vector<NetWorkConection>& m_connections;
-    MIB_IFROW* m_pIfRow;
+    vector<NetWorkConection> m_connections;
+    vector<MIB_IFROW> m_rows;
     int m_connection_selected;		//当前对话框显示的连接
     int m_current_connection;		//初始选择的连接
 

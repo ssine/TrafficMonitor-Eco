@@ -1,4 +1,4 @@
-# TrafficMonitor Eco v0.4.2
+# TrafficMonitor Eco v0.4.3
 
 本仓库基于 [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)，保留上游 Git 历史与 Anti-996 许可。
 
@@ -7,6 +7,21 @@
 - 维护分支：`surface-eco-v1`。
 - 实测设备：Surface Pro for Business 11th Edition with Intel；Core Ultra 7 268V；8 个逻辑处理器；Windows 11 Pro，build 26200。
 
+
+## v0.4.3 任务栏响应与睡眠恢复
+
+嵌入任务栏的窗口和主窗口共用界面线程。原先在这个线程直接调用 Shell_NotifyIcon，遇到任务栏同步查询监控窗口时可能相互等待。现在由单个后台线程按顺序发送托盘请求。线程空闲时等待事件，不轮询。连续的提示更新只保留最新值，隐藏图标时停止周期更新，删除或重建图标时丢弃尚未发送的旧提示。
+
+主窗口订阅睡眠恢复通知。收到连续的恢复消息后，程序会在最后一次通知约 10 秒后请求重新枚举网卡。已有采集线程独占网卡表缓冲区并在需要时扩容。界面只处理采样结果、选择和菜单更新，详情窗口持有独立快照。网卡暂时不可用时保留旧的连接信息，后续采样重试。
+
+在 Windows 11 x64 的隔离桌面上，模拟任务栏在处理托盘更新期间向嵌入窗口同步发送 WM_NULL。旧 Lite 版本出现循环等待，探测在约 1450 毫秒后超时。v0.4.3 在同一测试中立即回应，关闭托盘图标运行 9 秒没有收到托盘更新。连续模拟两条恢复通知只触发一次延迟重连，任务栏重建后窗口仍能响应。实验不能确认每次真实桌面挂起的原因。
+
+除图表和插件测试外，使用 x64 Native Tools Command Prompt 在仓库根目录运行以下测试，可验证托盘顺序、提示合并和接口表扩容及出错恢复。
+
+```cmd
+cl /nologo /utf-8 /std:c++17 /O2 /MT /EHsc tests\shell_refresh_test.cpp /link shell32.lib iphlpapi.lib
+shell_refresh_test.exe
+```
 
 ## v0.4.2 网速图平滑
 
@@ -50,7 +65,7 @@ Desktop Full 默认每 1 秒采样，沿用八个指标及其双行顺序：上�
 
 ## 下载与显示设置
 
-[下载 Eco v0.4.2 Full / Lite 完整 x64 程序包](https://github.com/ssine/TrafficMonitor-Eco/releases/tag/eco-v0.4.2)。解压到可写目录，正常退出其他 TrafficMonitor 后运行 `TrafficMonitor.exe`。包内包含主程序、`plugins/EcoTelemetry.dll`、诊断工具、必要的运行库和默认配置。
+[下载 Eco v0.4.3 Full / Lite 完整 x64 程序包](https://github.com/ssine/TrafficMonitor-Eco/releases/tag/eco-v0.4.3)。解压到可写目录，正常退出其他 TrafficMonitor 后运行 `TrafficMonitor.exe`。包内包含主程序、`plugins/EcoTelemetry.dll`、诊断工具、必要的运行库和默认配置。
 
 Surface Lite 默认每 2 秒采样，任务栏左侧双行显示上传/下载、CPU/RAM、PWR/BAT；字体为 Consolas 10，白色透明背景。网速和 PWR/BAT 固定一位小数，标签后留一格，数值和单位之间保留一个空格，例如 `PWR: +6.4 W`、`BAT: 49.4 Wh`。两行共享标签、数字和单位列，列宽按当前显示值调整，位数和正负号变化时重新计算宽度。
 

@@ -25,6 +25,9 @@
 #include "PdhHardwareQuery/GpuUsage.h"
 #include "PdhHardwareQuery/DiskUsage.h"
 #include "HistoryTrafficFile.h"
+#include "TrayNotifications.h"
+#include "InterfaceTable.h"
+#include <atomic>
 
 // CTrafficMonitorDlg 对话框
 class CTrafficMonitorDlg : public CDialog
@@ -54,12 +57,31 @@ protected:
 // 实现
 protected:
     HICON m_hIcon;
-    NOTIFYICONDATA m_ntIcon;    //通知区域图标
+    TrayNotifications m_tray;
+    NOTIFYICONDATA m_ntIcon{};    //通知区域图标
     CTaskBarDlg* m_tBarDlg{};     //任务栏窗口的指针
 
     vector<NetWorkConection> m_connections; //保存获取到的要显示到“选择网卡”菜单项中的所有网络连接
-    MIB_IFTABLE* m_pIfTable;
-    DWORD m_dwSize{};	//m_pIfTable的大小
+    // The dialog owns the displayed rows, selection and menus. Only the
+    // sampler touches the reusable OS buffer and enumerates adapters.
+    vector<MIB_IFROW> m_rows;
+    InterfaceTable m_interfaces;
+    vector<std::pair<DWORD, string>> m_interfaceIds;
+    std::atomic<bool> m_refreshInterfaces{ true };
+    std::atomic<bool> m_showAllInterfaces{ false };
+    HANDLE m_resumeNotification{};
+    int m_resumeAttempts{};
+    struct NetworkSample
+    {
+        vector<MIB_IFROW> rows;
+        vector<NetWorkConection> adapters;
+        bool refresh{};
+        bool showAll{};
+        ULONGLONG received{}, sent{};
+        int resumeCount{ -1 };
+    };
+    NetworkSample m_networkSample;
+    std::atomic<bool> m_sampleReady{ false };
     int m_connection_selected{ 0 }; //要显示流量的连接的序号
     unsigned __int64 m_in_bytes{};        //当前已接收的字节数
     unsigned __int64 m_out_bytes{};   //当前已发送的字节数
@@ -121,7 +143,7 @@ protected:
 
     CToolTipCtrl m_tool_tips;
 
-    bool m_connection_change_flag{ false };     //如果执行过IniConnection()函数，该flag会置为true
+    bool m_connection_change_flag{ false };     //如果刷新过网络连接，该flag会置为true
     bool m_is_foreground_fullscreen{ false };   //指示前台窗口是否正在全局显示
     bool m_menu_popuped{ false };               //指示当前是否有菜单处于弹出状态
 
@@ -157,7 +179,10 @@ protected:
     void AutoSelect();
     //void UpdateConnections();
     //自动选择连接
-    void IniConnection();   //初始化连接
+    void RequestConnections();
+    void ApplyConnections(vector<NetWorkConection>& adapters);
+    void CollectNetworkSample();
+    afx_msg LRESULT OnNetworkSample(WPARAM, LPARAM);
 
     MIB_IFROW GetConnectIfTable(int connection_index);    //获取当前选择的网络连接的MIB_IFROW对象。connection_index为m_connections中的索引
     NetWorkConection GetConnection(int connection_index); //获取当前选择的网络连接的NetWorkConection对象。connection_index为m_connections中的索引
